@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面料成分计算器 V0.1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header .version {
+            font-size: 1.1em;
+            opacity: 0.9;
+            color: #e6f7ff;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-section {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #e1e5f0;
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .multi-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        input, select {
+            padding: 10px;
+            border: 2px solid #e1e5f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .input-field {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .ratio-field {
+            width: 60px;
+            text-align: center;
+        }
+        
+        .add-removal-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            width: 100%;
+            margin: 20px 0;
+            padding: 15px;
+            font-size: 18px;
+        }
+        
+        .btn-add-weft {
+            background: linear-gradient(135deg, #ffd93d 0%, #ffcc33 100%);
+            color: #333;
+            margin: 10px 0;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .results-section {
+            background: #f0f7ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border: 1px solid #d1e7ff;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e1e5f0;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .fiber-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .fiber-percentage {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        .total-result {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2d3436;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #667eea;
+        }
+        
+        .feature-list {
+            background: #e6f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #1890ff;
+        }
+        
+        .feature-list h4 {
+            color: #1890ff;
+            margin-bottom: 10px;
+        }
+        
+        .feature-list ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+        
+        .feature-list li {
+            color: #1890ff;
+            margin: 5px 0;
+        }
+        
+        .weft-section {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #e1e5f0;
+        }
+        
+        .weft-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .weft-number {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .成分代表字母 {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .成分代表字母 h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+        
+        .成分代表字母 p {
+            color: #388e3c;
+            margin: 5px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .multi-input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .input-field {
+                min-width: auto;
+            }
+            
+            .ratio-field {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>面料成分计算器 V0.1</h1>
+            <p class="version">支持多纬纱规格计算</p>
+        </div>
+        
+        <div class="content">
+            <div class="feature-list">
+                <h4>V0.1 新增功能</h4>
+                <ul>
+                    <li>支持多纬纱规格同时计算</li>
+                    <li>支持任意比例分配</li>
+                    <li>支持混纺纱、包芯纱解析</li>
+                    <li>精确的棉纤维转换系数</li>
+                </ul>
+            </div>
+            
+            <div class="form-section">
+                <h3 class="section-title">经纱规格</h3>
+                
+                <div class="input-group">
+                    <label>经纱规格：</label>
+                    <div class="input-row">
+                        <input type="text" id="warp-yarn" class="input-field" placeholder="例如: C40S" value="C32S">
+                        <input type="text" id="warp-density" class="input-field" placeholder="经密（根/英寸）" value="139">
+                    </div>
+                </div>
+                
+                <h3 class="section-title" style="margin-top: 25px;">纬纱规格</h3>
+                
+                <div id="weft-sections">
+                    <div class="weft-section" id="weft-section-0">
+                        <div class="weft-header">
+                            <span class="weft-number">纬纱1</span>
+                        </div>
+                        <div class="input-row">
+                            <input type="text" id="weft-yarn-0" class="input-field" placeholder="纬纱规格，如: C21S" value="C21S">
+                            <input type="number" id="weft-ratio-0" class="ratio-field" placeholder="比例" value="1" min="0.1" step="0.1">
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" class="btn-add-weft" onclick="addWeftSection()">
+                    添加更多纬纱
+                </button>
+                
+                <div class="input-group">
+                    <label>总纬密：</label>
+                    <input type="text" id="weft-density" class="input-field" placeholder="总纬密（根/英寸）" value="100">
+                </div>
+                
+                <div class="成分代表字母">
+                    <h4>成份代表字母</h4>
+                    <p>C = 棉 | T = 涤纶 | N = 锦纶 | R = 粘胶 | W = 羊毛 | S = 丝绸 | L = 亚麻 | M = 莫代尔 | TEL = 天丝 | V = 人丝 | E = 氨纶</p>
+                </div>
+            </div>
+            
+            <button type="button" class="btn-calculate" onclick="calculateFromYarnSpecs()">
+                计算面料成分
+            </button>
+            
+            <div class="results-section" id="results" style="display:none;">
+                <h3 class="section-title">计算结果</h3>
+                <div id="composition-results"></div>
+                <div class="total-result" id="total-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 版本信息
+        const VERSION = "V0.1";
+        
+        // 使用精确的棉纤维系数583.3
+        const COTTON_CONVERSION_FACTOR = 583.3;
+        let weftCount = 1; // 初始一个纬纱
+        
+        // 添加新的纬纱段
+        function addWeftSection() {
+            const sectionsContainer = document.getElementById('weft-sections');
+            const newSectionIndex = weftCount;
+            
+            const section = document.createElement('div');
+            section.className = 'weft-section';
+            section.id = `weft-section-${newSectionIndex}`;
+            section.innerHTML = `
+                <div class="weft-header">
+                    <span class="weft-number">纬纱${newSectionIndex + 1}</span>
+                    <button type="button" class="add-removal-btn" onclick="removeWeftSection(${newSectionIndex})">删除</button>
+                </div>
+                <div class="input-row">
+                    <input type="text" id="weft-yarn-${newSectionIndex}" class="input-field" placeholder="纬纱规格，如: C21S" value="C18S">
+                    <input type="number" id="weft-ratio-${newSectionIndex}" class="ratio-field" placeholder="比例" value="1" min="0.1" step="0.1">
+                </div>
+            `;
+            
+            sectionsContainer.appendChild(section);
+            weftCount++;
+        }
+        
+        // 删除纬纱段
+        function removeWeftSection(index) {
+            if (weftCount <= 1) {
+                alert('V0.1版本：至少需要保留一个纬纱段！');
+                return;
+            }
+            
+            const section = document.getElementById(`weft-section-${index}`);
+            if (section) {
+                section.remove();
+                weftCount--;
+            }
+        }
+        
+        // 纱线规格解析函数
+        function parseYarnSpec(spec) {
+            spec = spec.toUpperCase().trim();
+            
+            // 解析混合纱线：棉50/天丝50 40S
+            const mixedMatch = spec.match(/([A-Z\u4e00-\u9fa5]+)(\d+)\/([A-Z\u4e00-\u9fa5]+)(\d+)\s*(\d+)S/);
+            if (mixedMatch) {
+                const fiber1 = mixedMatch[1];
+                const percent1 = parseInt(mixedMatch[2]) / 100;
+                const fiber2 = mixedMatch[3];
+                const percent2 = parseInt(mixedMatch[4]) / 100;
+                const count = parseInt(mixedMatch[5]);
+                
+                // 使用精确的棉纤维系数
+                const tex = COTTON_CONVERSION_FACTOR / count;
+                
+                return {
+                    type: 'mixed',
+                    fiber1: fiber1,
+                    percent1: percent1,
+                    fiber2: fiber2,
+                    percent2: percent2,
+                    count: count,
+                    tex: tex
+                };
+            }
+            
+            // 解析包芯纱：C40S+N20D/1F*2
+            const coreSpunMatch = spec.match(/([A-Z])(\d+)S\+([A-Z])(\d+)D\/\d+F\*(\d+)/);
+            if (coreSpunMatch) {
+                const outerFiber = getFiberName(coreSpunMatch[1]);
+                const outerCount = parseInt(coreSpunMatch[2]);
+                const innerFiber = getFiberName(coreSpunMatch[3]);
+                const innerD = parseInt(coreSpunMatch[4]);
+                const plies = parseInt(coreSpunMatch[5]);
+                
+                // 使用精确的棉纤维系数
+                const outerTex = COTTON_CONVERSION_FACTOR / outerCount;
+                // 旦尼尔转特克斯: tex = D / 9
+                const innerTex = innerD / 9;
+                const totalTex = (outerTex + innerTex) * plies;
+                
+                // 计算混纺比例
+                const totalWeight = outerTex + innerTex;
+                const outerPercent = totalWeight > 0 ? outerTex / totalWeight : 0;
+                const innerPercent = totalWeight > 0 ? innerTex / totalWeight : 0;
+                
+                return {
+                    type: 'core-spun',
+                    outerFiber: outerFiber,
+                    innerFiber: innerFiber,
+                    outerPercent: outerPercent,
+                    innerPercent: innerPercent,
+                    count: outerCount,
+                    tex: totalTex
+                };
+            }
+            
+            // 解析普通纱线：C40S
+            const regularMatch = spec.match(/([A-Z]{1,3})(\d+)S/);
+            if (regularMatch) {
+                const fiber = getFiberName(regularMatch[1]);
+                const count = parseInt(regularMatch[2]);
+                // 使用精确的棉纤维系数
+                const tex = COTTON_CONVERSION_FACTOR / count;
+                
+                return {
+                    type: 'regular',
+                    fiber: fiber,
+                    count: count,
+                    tex: tex
+                };
+            }
+            
+            // 解析旦尼尔纱线：N100D
+            const denierMatch = spec.match(/([A-Z]{1,3})(\d+)D/);
+            if (denierMatch) {
+                const fiber = getFiberName(denierMatch[1]);
+                const d = parseInt(denierMatch[2]);
+                // 旦尼尔转特克斯: tex = D / 9
+                const tex = d / 9;
+                
+                return {
+                    type: 'denier',
+                    fiber: fiber,
+                    d: d,
+                    tex: tex
+                };
+            }
+            
+            // 如果没有匹配成功，尝试更通用的解析
+            // 尝试匹配数字S格式
+            const numSMatch = spec.match(/(\d+)S/);
+            if (numSMatch) {
+                const count = parseInt(numSMatch[1]);
+                // 使用精确的棉纤维系数
+                const tex = COTTON_CONVERSION_FACTOR / count;
+                const fiber = spec.includes('C') ? '棉' : 
+                             spec.includes('T') ? '涤纶' : 
+                             spec.includes('N') ? '锦纶' : 
+                             spec.includes('R') ? '粘胶' : 
+                             spec.includes('W') ? '羊毛' : 
+                             spec.includes('S') ? '丝绸' : 
+                             spec.includes('L') ? '亚麻' : 
+                             spec.includes('TEL') ? '天丝' : 
+                             spec.includes('V') ? '人丝' : 
+                             spec.includes('E') ? '氨纶' : '未知纤维';
+                
+                return {
+                    type: 'generic',
+                    fiber: fiber,
+                    count: count,
+                    tex: tex
+                };
+            }
+            
+            // 尝试匹配数字D格式
+            const numDMatch = spec.match(/(\d+)D/);
+            if (numDMatch) {
+                const d = parseInt(numDMatch[1]);
+                // 旦尼尔转特克斯: tex = D / 9
+                const tex = d / 9;
+                const fiber = spec.includes('N') ? '锦纶' : 
+                             spec.includes('T') ? '涤纶' : 
+                             spec.includes('S') ? '丝绸' : 
+                             spec.includes('R') ? '粘胶' : '未知纤维';
+                
+                return {
+                    type: 'generic-denier',
+                    fiber: fiber,
+                    d: d,
+                    tex: tex
+                };
+            }
+            
+            // 默认返回未知类型
+            return {
+                type: 'unknown',
+                tex: 10 // 默认值，避免除零错误
+            };
+        }
+        
+        function getFiberName(code) {
+            const fiberMap = {
+                'C': '棉',
+                'T': '涤纶',
+                'N': '锦纶',
+                'R': '粘胶',
+                'W': '羊毛',
+                'S': '丝绸',
+                'L': '亚麻',
+                'M': '莫代尔',
+                'TEL': '天丝',
+                'V': '人丝',
+                'E': '氨纶'
+            };
+            return fiberMap[code] || code;
+        }
+        
+        function calculateFromYarnSpecs() {
+            try {
+                // 获取输入值
+                const warpYarn = document.getElementById('warp-yarn').value;
+                const warpDensity = parseFloat(document.getElementById('warp-density').value);
+                const weftDensity = parseFloat(document.getElementById('weft-density').value);
+                
+                if (!warpYarn || isNaN(warpDensity) || isNaN(weftDensity)) {
+                    alert('V0.1版本：请填写完整的经纱规格和经纬密信息！');
+                    return;
+                }
+                
+                // 获取所有纬纱规格和比例
+                const weftYarns = [];
+                for (let i = 0; i < weftCount; i++) {
+                    const yarnInput = document.getElementById(`weft-yarn-${i}`);
+                    const ratioInput = document.getElementById(`weft-ratio-${i}`);
+                    
+                    if (yarnInput && ratioInput) {
+                        const yarnSpec = yarnInput.value.trim();
+                        const ratio = parseFloat(ratioInput.value);
+                        
+                        if (yarnSpec && !isNaN(ratio) && ratio > 0) {
+                            weftYarns.push({
+                                spec: yarnSpec,
+                                ratio: ratio
+                            });
+                        }
+                    }
+                }
+                
+                if (weftYarns.length === 0) {
+                    alert('V0.1版本：请至少输入一个有效的纬纱规格！');
+                    return;
+                }
+                
+                // 解析经纱规格
+                const warpInfo = parseYarnSpec(warpYarn);
+                
+                if (warpInfo.tex <= 0) {
+                    alert('V0.1版本：无法解析经纱规格，请检查输入格式！\n示例：C40S, N100D, 棉50/天丝50 40S, C40S+N20D/1F*2');
+                    return;
+                }
+                
+                // 解析所有纬纱规格
+                const parsedWeftYarns = [];
+                for (const weftYarn of weftYarns) {
+                    const info = parseYarnSpec(weftYarn.spec);
+                    if (info.tex <= 0) {
+                        alert(`V0.1版本：无法解析纬纱规格: ${weftYarn.spec}，请检查输入格式！`);
+                        return;
+                    }
+                    parsedWeftYarns.push({
+                        ...weftYarn,
+                        info: info
+                    });
+                }
+                
+                // 计算总比例
+                const totalRatio = parsedWeftYarns.reduce((sum, item) => sum + item.ratio, 0);
+                
+                // 计算每米面料中的纱线重量
+                // 1英寸 = 2.54厘米，1米 = 39.37英寸
+                const warpPerMeter = warpDensity * 39.37; // 根/米
+                const totalWeftPerMeter = weftDensity * 39.37; // 总根/米
+                
+                const warpWeightPerMeter = warpPerMeter * (warpInfo.tex / 1000); // 克/米²
+                
+                // 按比例分配总纬密到各纬纱
+                let totalWeftWeightPerMeter = 0;
+                const weftFibers = {};
+                
+                for (const parsedWeft of parsedWeftYarns) {
+                    // 计算该纬纱的实际密度
+                    const weftPerMeterForThisYarn = (parsedWeft.ratio / totalRatio) * totalWeftPerMeter;
+                    const weftWeightPerMeterForThisYarn = weftPerMeterForThisYarn * (parsedWeft.info.tex / 1000); // 克/米²
+                    
+                    totalWeftWeightPerMeter += weftWeightPerMeterForThisYarn;
+                    
+                    // 处理该纬纱的纤维成分
+                    if (parsedWeft.info.type === 'mixed') {
+                        const weftFiber1Weight = weftWeightPerMeterForThisYarn * parsedWeft.info.percent1;
+                        const weftFiber2Weight = weftWeightPerMeterForThisYarn * parsedWeft.info.percent2;
+                        
+                        weftFibers[parsedWeft.info.fiber1] = (weftFibers[parsedWeft.info.fiber1] || 0) + weftFiber1Weight;
+                        weftFibers[parsedWeft.info.fiber2] = (weftFibers[parsedWeft.info.fiber2] || 0) + weftFiber2Weight;
+                    } else if (parsedWeft.info.type === 'core-spun') {
+                        const weftOuterWeight = weftWeightPerMeterForThisYarn * parsedWeft.info.outerPercent;
+                        const weftInnerWeight = weftWeightPerMeterForThisYarn * parsedWeft.info.innerPercent;
+                        
+                        weftFibers[parsedWeft.info.outerFiber] = (weftFibers[parsedWeft.info.outerFiber] || 0) + weftOuterWeight;
+                        weftFibers[parsedWeft.info.innerFiber] = (weftFibers[parsedWeft.info.innerFiber] || 0) + weftInnerWeight;
+                    } else {
+                        const fiberName = parsedWeft.info.fiber || '未知纤维';
+                        weftFibers[fiberName] = (weftFibers[fiberName] || 0) + weftWeightPerMeterForThisYarn;
+                    }
+                }
+                
+                // 解析经纱纤维
+                const warpFibers = {};
+                if (warpInfo.type === 'mixed') {
+                    const warpFiber1Weight = warpWeightPerMeter * warpInfo.percent1;
+                    const warpFiber2Weight = warpWeightPerMeter * warpInfo.percent2;
+                    
+                    warpFibers[warpInfo.fiber1] = (warpFibers[warpInfo.fiber1] || 0) + warpFiber1Weight;
+                    warpFibers[warpInfo.fiber2] = (warpFibers[warpInfo.fiber2] || 0) + warpFiber2Weight;
+                } else if (warpInfo.type === 'core-spun') {
+                    const warpOuterWeight = warpWeightPerMeter * warpInfo.outerPercent;
+                    const warpInnerWeight = warpWeightPerMeter * warpInfo.innerPercent;
+                    
+                    warpFibers[warpInfo.outerFiber] = (warpFibers[warpInfo.outerFiber] || 0) + warpOuterWeight;
+                    warpFibers[warpInfo.innerFiber] = (warpFibers[warpInfo.innerFiber] || 0) + warpInnerWeight;
+                } else {
+                    const fiberName = warpInfo.fiber || '未知纤维';
+                    warpFibers[fiberName] = (warpFibers[fiberName] || 0) + warpWeightPerMeter;
+                }
+                
+                // 合并所有纤维
+                const allFibers = {...warpFibers};
+                for (const fiber in weftFibers) {
+                    allFibers[fiber] = (allFibers[fiber] || 0) + weftFibers[fiber];
+                }
+                
+                // 计算总重量和成分比例
+                let totalWeight = 0;
+                for (const fiber in allFibers) {
+                    totalWeight += allFibers[fiber];
+                }
+                
+                if (totalWeight <= 0) {
+                    alert('V0.1版本：计算出错：总重量为零或负数');
+                    return;
+                }
+                
+                // 显示结果
+                const resultsDiv = document.getElementById('results');
+                const compositionDiv = document.getElementById('composition-results');
+                const totalResultDiv = document.getElementById('total-result');
+                
+                compositionDiv.innerHTML = '';
+                for (const fiber in allFibers) {
+                    const percentage = (allFibers[fiber] / totalWeight) * 100;
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    resultItem.innerHTML = `
+                        <span class="fiber-name">${fiber}</span>
+                        <span class="fiber-percentage">${percentage.toFixed(2)}%</span>
+                    `;
+                    compositionDiv.appendChild(resultItem);
+                }
+                
+                totalResultDiv.textContent = `总重量: ${totalWeight.toFixed(4)}克/米² | 成分总和: 100.00%`;
+                
+                resultsDiv.style.display = 'block';
+                
+            } catch (error) {
+                console.error('V0.1版本计算出错:', error);
+                alert('V0.1版本：计算过程中出现错误，请检查输入格式！\n错误信息: ' + error.message);
+            }
+        }
+        
+        // 页面加载完成后自动计算示例
+        window.onload = function() {
+            // 确保DOM元素已加载完成
+            setTimeout(function() {
+                calculateFromYarnSpecs();
+            }, 100);
+        };
+    </script>
+</body>
+</html>
